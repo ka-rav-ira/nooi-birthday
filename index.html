@@ -1,0 +1,1371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>For My Noooi — Birthday Countdown</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Quicksand:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --bg-cream: #fff6f2;
+      --bg-blush: #fde7e4;
+      --card-bg: rgba(255, 255, 255, 0.88);
+      --rose: #d96b78;
+      --rose-deep: #b84a5a;
+      --rose-soft: #f6c6cc;
+      --gold: #c99a54;
+      --gold-soft: #f5e6cc;
+      --text-main: #4a2e33;
+      --text-muted: #7f5a61;
+      --shadow-soft: 0 12px 32px rgba(184, 74, 90, 0.12);
+      --radius-lg: 24px;
+      --radius-md: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: "Quicksand", -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--text-main);
+      background:
+        radial-gradient(circle at 15% 10%, #ffe3df 0%, transparent 45%),
+        radial-gradient(circle at 85% 20%, #fff0d9 0%, transparent 45%),
+        radial-gradient(circle at 50% 85%, #fce0e5 0%, transparent 50%),
+        var(--bg-cream);
+      min-height: 100vh;
+      line-height: 1.6;
+      overflow-x: hidden;
+      padding-bottom: 60px;
+    }
+
+    h1, h2, h3, .serif {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+
+    /* Floating Music Button */
+    .music-toggle {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 1000;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(217, 107, 120, 0.3);
+      background: rgba(255, 250, 248, 0.86);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: var(--rose-deep);
+      font-family: "Quicksand", sans-serif;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(184, 74, 90, 0.14);
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .music-toggle:active {
+      transform: scale(0.95);
+    }
+
+    .music-toggle.playing {
+      background: linear-gradient(135deg, #f9d5d9, #fae8cc);
+      border-color: rgba(201, 154, 84, 0.45);
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 28px 18px 20px;
+    }
+
+    /* Floating Petals */
+    .petals {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .petal {
+      position: absolute;
+      top: -24px;
+      font-size: 16px;
+      opacity: 0.45;
+      animation: fall linear infinite;
+    }
+
+    @keyframes fall {
+      0% {
+        transform: translateY(-20px) rotate(0deg);
+        opacity: 0;
+      }
+      15% {
+        opacity: 0.5;
+      }
+      85% {
+        opacity: 0.45;
+      }
+      100% {
+        transform: translateY(105vh) rotate(360deg);
+        opacity: 0;
+      }
+    }
+
+    main, footer {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Hero Section */
+    .hero {
+      text-align: center;
+      padding: 58px 20px 36px;
+      margin-bottom: 24px;
+      background: var(--card-bg);
+      border: 1px solid rgba(217, 107, 120, 0.2);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-soft);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(160deg, rgba(255, 224, 224, 0.35), rgba(255, 244, 224, 0.25));
+      pointer-events: none;
+    }
+
+    .hero-eyebrow {
+      display: inline-block;
+      padding: 6px 16px;
+      border-radius: 999px;
+      background: var(--gold-soft);
+      color: #8c652a;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+      position: relative;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.4rem, 6vw, 3.8rem);
+      color: var(--rose-deep);
+      line-height: 1.1;
+      margin-bottom: 10px;
+      position: relative;
+    }
+
+    .hero-subtitle {
+      font-size: 1.05rem;
+      color: var(--text-muted);
+      max-width: 560px;
+      margin: 0 auto 28px;
+      position: relative;
+    }
+
+    .countdown-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(64px, 110px));
+      gap: 12px;
+      justify-content: center;
+      margin-bottom: 18px;
+      position: relative;
+    }
+
+    .time-box {
+      background: #fffdfb;
+      border: 1px solid rgba(217, 107, 120, 0.22);
+      border-radius: 18px;
+      padding: 14px 8px;
+      box-shadow: 0 6px 16px rgba(184, 74, 90, 0.08);
+    }
+
+    .time-value {
+      font-family: "Cormorant Garamond", serif;
+      font-size: clamp(1.9rem, 4.5vw, 2.7rem);
+      font-weight: 700;
+      color: var(--rose-deep);
+      line-height: 1;
+      display: block;
+    }
+
+    .time-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-top: 6px;
+      display: block;
+    }
+
+    .target-note {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      position: relative;
+    }
+
+    /* Section Styling */
+    .section {
+      margin-top: 36px;
+    }
+
+    .section-header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .section-header h2 {
+      font-size: clamp(1.9rem, 4vw, 2.5rem);
+      color: var(--rose-deep);
+      margin-bottom: 4px;
+    }
+
+    .section-header p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    /* Today's Special Note */
+    .note-card {
+      background: var(--card-bg);
+      border: 1px solid rgba(201, 154, 84, 0.28);
+      border-radius: var(--radius-lg);
+      padding: 26px 24px;
+      box-shadow: var(--shadow-soft);
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .note-badge {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--gold);
+      margin-bottom: 10px;
+    }
+
+    .note-text {
+      font-family: "Cormorant Garamond", serif;
+      font-size: clamp(1.35rem, 3vw, 1.75rem);
+      font-style: italic;
+      color: var(--text-main);
+      max-width: 680px;
+      margin: 0 auto 18px;
+      min-height: 2.8em;
+      transition: opacity 0.25s ease;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: none;
+      border-radius: 999px;
+      padding: 11px 22px;
+      font-family: "Quicksand", sans-serif;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.95);
+    }
+
+    .btn-rose {
+      background: linear-gradient(135deg, var(--rose), var(--rose-deep));
+      color: #fff;
+      box-shadow: 0 8px 20px rgba(184, 74, 90, 0.26);
+    }
+
+    .btn-soft {
+      background: var(--bg-blush);
+      color: var(--rose-deep);
+      border: 1px solid rgba(217, 107, 120, 0.28);
+    }
+
+    /* Milestones Grid */
+    .milestones-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+    }
+
+    .envelope-card {
+      background: var(--card-bg);
+      border: 1px solid rgba(217, 107, 120, 0.22);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      box-shadow: 0 8px 22px rgba(184, 74, 90, 0.08);
+      cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 150px;
+    }
+
+    .envelope-card.unlocked:hover {
+      transform: translateY(-3px);
+      border-color: var(--rose);
+    }
+
+    .envelope-card.locked {
+      background: rgba(255, 248, 246, 0.72);
+      border-style: dashed;
+      cursor: default;
+      opacity: 0.85;
+    }
+
+    .env-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .env-date {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--gold);
+      background: var(--gold-soft);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .env-icon {
+      font-size: 1.35rem;
+    }
+
+    .env-title {
+      font-family: "Cormorant Garamond", serif;
+      font-size: 1.4rem;
+      color: var(--rose-deep);
+      margin-bottom: 6px;
+    }
+
+    .env-hint {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .env-status {
+      margin-top: 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--rose);
+    }
+
+    .envelope-card.locked .env-status {
+      color: #9e7e84;
+    }
+
+    /* Flip Deck */
+    .flip-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+    }
+
+    .flip-card {
+      perspective: 1000px;
+      height: 190px;
+      cursor: pointer;
+    }
+
+    .flip-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      text-align: center;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+    }
+
+    .flip-card.flipped .flip-inner {
+      transform: rotateY(180deg);
+    }
+
+    .flip-front, .flip-back {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: var(--radius-md);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 24px rgba(184, 74, 90, 0.1);
+    }
+
+    .flip-front {
+      background: linear-gradient(145deg, #fffdfb, #fde9e6);
+      border: 1px solid rgba(217, 107, 120, 0.28);
+    }
+
+    .flip-front .emoji {
+      font-size: 1.8rem;
+      margin-bottom: 8px;
+    }
+
+    .flip-front h3 {
+      font-size: 1.45rem;
+      color: var(--rose-deep);
+    }
+
+    .flip-front span {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    .flip-back {
+      background: linear-gradient(145deg, #d96b78, #b84a5a);
+      color: #fff;
+      transform: rotateY(180deg);
+      font-size: 0.96rem;
+      line-height: 1.5;
+    }
+
+    /* Pamper Vouchers */
+    .vouchers-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .voucher-card {
+      background: var(--card-bg);
+      border: 1.5px dashed rgba(201, 154, 84, 0.55);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      box-shadow: 0 8px 20px rgba(184, 74, 90, 0.08);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      transition: opacity 0.25s ease;
+    }
+
+    .voucher-card.redeemed {
+      background: rgba(250, 240, 238, 0.75);
+      border-color: rgba(127, 90, 97, 0.3);
+      opacity: 0.78;
+    }
+
+    .voucher-title {
+      font-family: "Cormorant Garamond", serif;
+      font-size: 1.45rem;
+      color: var(--rose-deep);
+      margin-bottom: 4px;
+    }
+
+    .voucher-desc {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .voucher-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .voucher-tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--gold);
+    }
+
+    /* Grand Finale */
+    .finale-card {
+      background: var(--card-bg);
+      border: 1px solid rgba(217, 107, 120, 0.28);
+      border-radius: var(--radius-lg);
+      padding: 36px 24px;
+      text-align: center;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .finale-locked {
+      padding: 28px 16px;
+    }
+
+    .lock-icon {
+      font-size: 2.6rem;
+      margin-bottom: 12px;
+      display: block;
+    }
+
+    .finale-locked h3 {
+      font-size: clamp(1.6rem, 4vw, 2.2rem);
+      color: var(--rose-deep);
+    }
+
+    /* Virtual Cake */
+    .cake-stage {
+      margin: 26px auto 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .cake {
+      position: relative;
+      width: 210px;
+      height: 135px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .candles {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 24px;
+      z-index: 2;
+    }
+
+    .candle {
+      width: 12px;
+      height: 38px;
+      background: repeating-linear-gradient(
+        45deg,
+        #fff5e8,
+        #fff5e8 5px,
+        #f2a6b3 5px,
+        #f2a6b3 10px
+      );
+      border-radius: 4px;
+      position: relative;
+    }
+
+    .flame {
+      position: absolute;
+      top: -18px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 12px;
+      height: 18px;
+      border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+      background: radial-gradient(circle at 50% 70%, #fff7b2 10%, #ffb347 55%, #ff6b6b 100%);
+      box-shadow: 0 0 14px rgba(255, 179, 71, 0.85);
+      animation: flicker 0.7s infinite alternate ease-in-out;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    .cake.blown .flame {
+      opacity: 0;
+      transform: translateX(-50%) scale(0.1);
+      animation: none;
+    }
+
+    @keyframes flicker {
+      0% { transform: translateX(-50%) scale(1) rotate(-3deg); }
+      100% { transform: translateX(-50%) scale(1.1) rotate(3deg); }
+    }
+
+    .cake-top {
+      position: absolute;
+      top: 36px;
+      left: 15px;
+      width: 180px;
+      height: 38px;
+      background: linear-gradient(180deg, #fff5f7, #f9cfd6);
+      border-radius: 16px 16px 8px 8px;
+      z-index: 1;
+      border-bottom: 4px solid #f0b2bd;
+    }
+
+    .cake-bottom {
+      position: absolute;
+      top: 70px;
+      left: 5px;
+      width: 200px;
+      height: 52px;
+      background: linear-gradient(180deg, #e58b99, #d16878);
+      border-radius: 12px 12px 18px 18px;
+      box-shadow: 0 8px 16px rgba(184, 74, 90, 0.2);
+    }
+
+    .cake-plate {
+      position: absolute;
+      bottom: 4px;
+      left: -10px;
+      width: 230px;
+      height: 12px;
+      background: #fffdfb;
+      border: 1px solid rgba(201, 154, 84, 0.4);
+      border-radius: 999px;
+    }
+
+    .cake-status {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      margin-top: 8px;
+      font-weight: 600;
+    }
+
+    .letter-box {
+      max-width: 680px;
+      margin: 26px auto 0;
+      text-align: left;
+      background: #fffdfb;
+      border: 1px solid rgba(201, 154, 84, 0.35);
+      border-radius: var(--radius-md);
+      padding: 28px 24px;
+      line-height: 1.8;
+      color: var(--text-main);
+      box-shadow: 0 8px 24px rgba(201, 154, 84, 0.08);
+    }
+
+    .letter-box h3 {
+      font-size: 1.9rem;
+      color: var(--rose-deep);
+      margin-bottom: 12px;
+    }
+
+    .letter-box p {
+      margin-bottom: 14px;
+      font-size: 1rem;
+    }
+
+    .letter-sign {
+      font-family: "Cormorant Garamond", serif;
+      font-size: 1.5rem;
+      font-style: italic;
+      color: var(--rose-deep);
+      text-align: right;
+      margin-top: 18px;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(74, 46, 51, 0.45);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      z-index: 2000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: #fffaf8;
+      border: 1px solid rgba(217, 107, 120, 0.35);
+      border-radius: var(--radius-lg);
+      max-width: 480px;
+      width: 100%;
+      padding: 28px 24px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(74, 46, 51, 0.25);
+      animation: popIn 0.25s ease;
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.92); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .modal-card h3 {
+      font-size: 1.9rem;
+      color: var(--rose-deep);
+      margin: 8px 0 12px;
+    }
+
+    .modal-card p {
+      color: var(--text-main);
+      font-size: 1rem;
+      line-height: 1.7;
+      margin-bottom: 22px;
+    }
+
+    /* Confetti Canvas */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1500;
+    }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      margin-top: 48px;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+    }
+
+    footer .heart {
+      color: var(--rose);
+      display: inline-block;
+      animation: beat 1.4s infinite;
+    }
+
+    @keyframes beat {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.18); }
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 520px) {
+      .countdown-grid {
+        gap: 8px;
+      }
+      .time-box {
+        padding: 12px 4px;
+      }
+      .hero {
+        padding: 54px 14px 28px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti-canvas"></canvas>
+  <div class="petals" id="petals" aria-hidden="true"></div>
+
+  <button class="music-toggle" id="musicToggle" aria-label="Toggle romantic music">
+    <span id="musicIcon">🎵</span>
+    <span id="musicLabel">Play Music</span>
+  </button>
+
+  <main class="container">
+    <!-- Hero Countdown -->
+    <section class="hero">
+      <div class="hero-eyebrow">A Little World Made Just For You</div>
+      <h1>For My Noooi</h1>
+      <p class="hero-subtitle">
+        Every second is bringing us closer to your special day. Until the clock strikes midnight, here is a tiny piece of my heart to pamper you.
+      </p>
+
+      <div class="countdown-grid" id="countdownGrid">
+        <div class="time-box">
+          <span class="time-value" id="cd-days">00</span>
+          <span class="time-label">Days</span>
+        </div>
+        <div class="time-box">
+          <span class="time-value" id="cd-hours">00</span>
+          <span class="time-label">Hours</span>
+        </div>
+        <div class="time-box">
+          <span class="time-value" id="cd-minutes">00</span>
+          <span class="time-label">Minutes</span>
+        </div>
+        <div class="time-box">
+          <span class="time-value" id="cd-seconds">00</span>
+          <span class="time-label">Seconds</span>
+        </div>
+      </div>
+
+      <p class="target-note" id="targetNote">Counting down to December 29, 2026 · 12:00 AM IST</p>
+    </section>
+
+    <!-- Love & Pamper Vault -->
+    <section class="section">
+      <div class="section-header">
+        <h2>Daily Pamper &amp; Love Vault</h2>
+        <p>A warm note for right now, plus 5 envelopes leading up to your midnight.</p>
+      </div>
+
+      <div class="note-card">
+        <div class="note-badge">✨ Today's Special Note</div>
+        <p class="note-text" id="dailyNoteText"></p>
+        <button class="btn btn-rose" id="shuffleNoteBtn">Shuffle Another Note</button>
+      </div>
+
+      <div class="milestones-grid" id="milestonesGrid"></div>
+    </section>
+
+    <!-- Flip Deck -->
+    <section class="section">
+      <div class="section-header">
+        <h2>Reasons You Are Special</h2>
+        <p>Tap any card to flip it over.</p>
+      </div>
+      <div class="flip-grid" id="flipGrid"></div>
+    </section>
+
+    <!-- Pamper Voucher Book -->
+    <section class="section">
+      <div class="section-header">
+        <h2>Virtual Pamper Voucher Book</h2>
+        <p>Redeem anytime you want — saved right here on your device.</p>
+      </div>
+      <div class="vouchers-grid" id="vouchersGrid"></div>
+    </section>
+
+    <!-- Grand Finale -->
+    <section class="section">
+      <div class="section-header">
+        <h2>The Grand Finale</h2>
+      </div>
+
+      <div class="finale-card">
+        <div class="finale-locked" id="finaleLocked">
+          <span class="lock-icon">🔒</span>
+          <h3>Come when countdown strikes zero</h3>
+        </div>
+
+        <div class="hidden" id="finaleUnlocked">
+          <div class="hero-eyebrow">Happy Birthday, My Noooi 🎂</div>
+          <h3 class="serif" style="font-size: clamp(2rem, 5vw, 3rem); color: var(--rose-deep); margin-top: 6px;">
+            Make a Wish &amp; Tap the Cake
+          </h3>
+
+          <div class="cake-stage">
+            <div class="cake" id="birthdayCake" role="button" aria-label="Tap to blow out the birthday candles">
+              <div class="candles">
+                <div class="candle"><span class="flame"></span></div>
+                <div class="candle"><span class="flame"></span></div>
+                <div class="candle"><span class="flame"></span></div>
+              </div>
+              <div class="cake-top"></div>
+              <div class="cake-bottom"></div>
+              <div class="cake-plate"></div>
+            </div>
+            <p class="cake-status" id="cakeStatus">Tap the cake to blow out the candles ✨</p>
+          </div>
+
+          <div class="letter-box">
+            <h3>My Dearest Noooi,</h3>
+            <p>
+              Happy Birthday, my love. Watching you grow, laugh, dream, and light up every room you walk into is honestly the best part of my life. You make even the most ordinary days feel warm, soft, and worth remembering.
+            </p>
+            <p>
+              Thank you for being my safe place, my favorite conversation, and my home. On your birthday, I just want you to pause, breathe, and feel how deeply cherished, adored, and loved you are—not just today, but every single day after this.
+            </p>
+            <p>
+              May this new year bring you endless smiles, peaceful mornings, big wins, and every little happiness your heart secretly wishes for. And remember: I am right here beside you, cheering for you loudest of all.
+            </p>
+            <div class="letter-sign">Forever yours,<br />Viuuu</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Made with endless love by <strong>Viuuu</strong> for <strong>Noooi</strong> <span class="heart">♥</span>
+  </footer>
+
+  <!-- Envelope Modal -->
+  <div class="modal-backdrop" id="envelopeModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="env-date" id="modalDate"></div>
+      <h3 id="modalTitle"></h3>
+      <p id="modalBody"></p>
+      <button class="btn btn-rose" id="closeModalBtn">Close Envelope</button>
+    </div>
+  </div>
+
+  <script>
+    /* ============================================================
+       CONFIG — Easily edit dates, notes, cards & vouchers here
+       ============================================================ */
+    const CONFIG = {
+      // Optional: if you ever want to use your own MP3 file, put the filename/URL below
+      audioSrc: "",
+      targetDateISO: "2026-12-29T00:00:00+05:30",
+      dailyNotes: [
+        "Tumhari smile dekh kar mera poora din apne aap bright ho jaata hai, Noooi.",
+        "If I could pause time, I'd pause it right on the moments when you're laughing your heart out.",
+        "Just a reminder: you are doing amazingly well, and I am so proud of you every single day.",
+        "Mera sabse favourite place koi city nahi hai — bas tumhara saath hai.",
+        "No matter how busy life gets, you will always be my first thought and my calmest feeling.",
+        "Aaj ka rule: zero stress, extra pampering, aur sirf woh cheezein jo tumhe khush karein."
+      ],
+      milestones: [
+        {
+          id: "dec24",
+          dateLabel: "Dec 24",
+          unlockISO: "2026-12-24T00:00:00+05:30",
+          title: "The Countdown Begins",
+          hint: "Day 1 of your birthday week.",
+          message: "Officially kicking off your birthday countdown, Noooi! Every day from today until midnight on the 29th is a tiny celebration of how lucky I am to have you. Take it slow, smile a little extra today."
+        },
+        {
+          id: "dec25",
+          dateLabel: "Dec 25",
+          unlockISO: "2026-12-25T00:00:00+05:30",
+          title: "Cozy & Pampered",
+          hint: "A warm hug in words.",
+          message: "Today is all about wrapping you in warmth. You deserve soft blankets, your favorite comfort food, zero worries, and someone reminding you that you don't have to carry everything alone. I've got you, always."
+        },
+        {
+          id: "dec26",
+          dateLabel: "Dec 26",
+          unlockISO: "2026-12-26T00:00:00+05:30",
+          title: "Little Things I Adore",
+          hint: "Tiny habits that melt my heart.",
+          message: "I adore the way your eyes light up when you talk about things you love, how deeply you care about your people, and how you somehow turn my chaos into peace just by being near."
+        },
+        {
+          id: "dec27",
+          dateLabel: "Dec 27",
+          unlockISO: "2026-12-27T00:00:00+05:30",
+          title: "Just You & Me",
+          hint: "Only two more nights left.",
+          message: "Out of every timeline and every universe, I would still find my way right back to you. Thank you for choosing me, loving me, and making life feel like the sweetest adventure."
+        },
+        {
+          id: "dec28",
+          dateLabel: "Dec 28",
+          unlockISO: "2026-12-28T00:00:00+05:30",
+          title: "Midnight Eve",
+          hint: "Almost time for the big reveal.",
+          message: "Tonight the clock strikes zero and your special day begins! Get cozy, keep a smile ready, and come back to the Grand Finale at 12:00 AM sharp. Happy Birthday in advance, my Noooi!"
+        }
+      ],
+      flipCards: [
+        {
+          emoji: "☕",
+          title: "Mera Sukoon",
+          back: "Tumhare saath beth kar bas ek cup coffee aur random baatein karna — mere liye wahi sabse bada peace hai."
+        },
+        {
+          emoji: "✨",
+          title: "Your Glow",
+          back: "Tum bina try kiye hi sabse alag aur special lagti ho. Your kindness makes you effortlessly radiant."
+        },
+        {
+          emoji: "😂",
+          title: "Our Chaos",
+          back: "Silly jokes, late-night talks, aur humare inside jokes — nobody makes me laugh like you do."
+        },
+        {
+          emoji: "🌸",
+          title: "My Home",
+          back: "Ghar chahe kahan bhi ho, jab tum paas hoti ho tabhi woh sacch mein ghar lagta hai, Noooi."
+        }
+      ],
+      vouchers: [
+        {
+          id: "v-massage",
+          title: "Head & Shoulder Massage",
+          desc: "Zero complaints, full relaxation — redeemable whenever you feel tired.",
+          tag: "Comfort"
+        },
+        {
+          id: "v-date",
+          title: "Your Choice Date Night",
+          desc: "Your favorite restaurant, your outfit pick, your playlist — I handle everything.",
+          tag: "Romance"
+        },
+        {
+          id: "v-craving",
+          title: "Midnight Craving Delivery",
+          desc: "Whatever dessert or snack you're craving, ordered or made without hesitation.",
+          tag: "Treat"
+        },
+        {
+          id: "v-yes",
+          title: "One 'Yes To Everything' Day",
+          desc: "For an entire day, every cute plan, movie choice, and coffee stop is 100% yours.",
+          tag: "VIP"
+        }
+      ]
+    };
+
+    const TARGET_TIME = new Date(CONFIG.targetDateISO).getTime();
+    const VOUCHER_KEY = "noooi_redeemed_vouchers_v1";
+
+    /* Haptic Feedback */
+    function triggerHaptic(pattern = 20) {
+      if (navigator && typeof navigator.vibrate === "function") {
+        try {
+          navigator.vibrate(pattern);
+        } catch (_) {}
+      }
+    }
+
+    /* Floating Petals */
+    (function initPetals() {
+      const container = document.getElementById("petals");
+      const symbols = ["🌸", "💗", "✨", "🌷"];
+      for (let i = 0; i < 14; i++) {
+        const el = document.createElement("span");
+        el.className = "petal";
+        el.textContent = symbols[i % symbols.length];
+        el.style.left = Math.random() * 100 + "vw";
+        el.style.animationDuration = 10 + Math.random() * 10 + "s";
+        el.style.animationDelay = Math.random() * 8 + "s";
+        el.style.fontSize = 12 + Math.random() * 10 + "px";
+        container.appendChild(el);
+      }
+    })();
+
+    /* Web Audio Music Box */
+    let audioCtx = null;
+    let musicInterval = null;
+    let isPlayingMusic = false;
+    let customAudio = CONFIG.audioSrc ? new Audio(CONFIG.audioSrc) : null;
+    if (customAudio) customAudio.loop = true;
+
+    const melodyNotes = [
+      523.25, 659.25, 783.99, 659.25,
+      587.33, 698.46, 880.00, 698.46,
+      523.25, 659.25, 783.99, 1046.50,
+      987.77, 783.99, 659.25, 587.33
+    ];
+    let noteIndex = 0;
+
+    function playSoftTone(freq) {
+      if (!audioCtx) return;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.055, audioCtx.currentTime + 0.08);
+      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 1.25);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 1.3);
+    }
+
+    const musicToggle = document.getElementById("musicToggle");
+    const musicIcon = document.getElementById("musicIcon");
+    const musicLabel = document.getElementById("musicLabel");
+
+    musicToggle.addEventListener("click", () => {
+      triggerHaptic(18);
+      if (customAudio) {
+        if (!isPlayingMusic) {
+          customAudio.play().catch(() => {});
+          isPlayingMusic = true;
+        } else {
+          customAudio.pause();
+          isPlayingMusic = false;
+        }
+      } else {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        if (!isPlayingMusic) {
+          playSoftTone(melodyNotes[noteIndex % melodyNotes.length]);
+          noteIndex++;
+          musicInterval = setInterval(() => {
+            playSoftTone(melodyNotes[noteIndex % melodyNotes.length]);
+            noteIndex++;
+          }, 700);
+          isPlayingMusic = true;
+        } else {
+          clearInterval(musicInterval);
+          musicInterval = null;
+          isPlayingMusic = false;
+        }
+      }
+      musicToggle.classList.toggle("playing", isPlayingMusic);
+      musicIcon.textContent = isPlayingMusic ? "🎶" : "🎵";
+      musicLabel.textContent = isPlayingMusic ? "Music On" : "Play Music";
+    });
+
+    /* Confetti Burst */
+    const confettiCanvas = document.getElementById("confetti-canvas");
+    const cCtx = confettiCanvas.getContext("2d");
+    let confettiPieces = [];
+    let confettiAnimId = null;
+
+    function resizeCanvas() {
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    function launchConfetti(count = 75) {
+      const colors = ["#d96b78", "#f6c6cc", "#c99a54", "#ffe3b3", "#b84a5a", "#ffffff"];
+      for (let i = 0; i < count; i++) {
+        confettiPieces.push({
+          x: window.innerWidth / 2 + (Math.random() - 0.5) * 140,
+          y: window.innerHeight * 0.45,
+          vx: (Math.random() - 0.5) * 12,
+          vy: -Math.random() * 11 - 4,
+          size: 5 + Math.random() * 6,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rot: Math.random() * 360,
+          rotSpeed: (Math.random() - 0.5) * 10,
+          gravity: 0.25 + Math.random() * 0.1
+        });
+      }
+      if (!confettiAnimId) animateConfetti();
+    }
+
+    function animateConfetti() {
+      cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      confettiPieces = confettiPieces.filter((p) => p.y < confettiCanvas.height + 20);
+      for (const p of confettiPieces) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += p.gravity;
+        p.rot += p.rotSpeed;
+        cCtx.save();
+        cCtx.translate(p.x, p.y);
+        cCtx.rotate((p.rot * Math.PI) / 180);
+        cCtx.fillStyle = p.color;
+        cCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+        cCtx.restore();
+      }
+      if (confettiPieces.length > 0) {
+        confettiAnimId = requestAnimationFrame(animateConfetti);
+      } else {
+        confettiAnimId = null;
+      }
+    }
+
+    /* Daily Note Shuffle */
+    let currentNoteIdx = 0;
+    const dailyNoteText = document.getElementById("dailyNoteText");
+    dailyNoteText.textContent = CONFIG.dailyNotes[0];
+
+    document.getElementById("shuffleNoteBtn").addEventListener("click", () => {
+      triggerHaptic(15);
+      currentNoteIdx = (currentNoteIdx + 1) % CONFIG.dailyNotes.length;
+      dailyNoteText.style.opacity = "0";
+      setTimeout(() => {
+        dailyNoteText.textContent = CONFIG.dailyNotes[currentNoteIdx];
+        dailyNoteText.style.opacity = "1";
+      }, 200);
+    });
+
+    /* Milestones & Modal */
+    const milestonesGrid = document.getElementById("milestonesGrid");
+    const envelopeModal = document.getElementById("envelopeModal");
+    const modalDate = document.getElementById("modalDate");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalBody = document.getElementById("modalBody");
+
+    function renderMilestones() {
+      const now = Date.now();
+      milestonesGrid.innerHTML = "";
+      CONFIG.milestones.forEach((m) => {
+        const isUnlocked = now >= new Date(m.unlockISO).getTime();
+        const card = document.createElement("div");
+        card.className = `envelope-card ${isUnlocked ? "unlocked" : "locked"}`;
+        card.innerHTML = `
+          <div>
+            <div class="env-top">
+              <span class="env-date">${m.dateLabel}</span>
+              <span class="env-icon">${isUnlocked ? "💌" : "🔒"}</span>
+            </div>
+            <div class="env-title">${m.title}</div>
+            <p class="env-hint">${m.hint}</p>
+          </div>
+          <div class="env-status">${isUnlocked ? "Tap to open envelope →" : "Unlocks on " + m.dateLabel}</div>
+        `;
+        if (isUnlocked) {
+          card.addEventListener("click", () => {
+            triggerHaptic([18, 30, 18]);
+            modalDate.textContent = m.dateLabel;
+            modalTitle.textContent = m.title;
+            modalBody.textContent = m.message;
+            envelopeModal.classList.add("open");
+          });
+        }
+        milestonesGrid.appendChild(card);
+      });
+    }
+
+    document.getElementById("closeModalBtn").addEventListener("click", () => {
+      triggerHaptic(12);
+      envelopeModal.classList.remove("open");
+    });
+
+    envelopeModal.addEventListener("click", (e) => {
+      if (e.target === envelopeModal) envelopeModal.classList.remove("open");
+    });
+
+    /* Flip Deck */
+    const flipGrid = document.getElementById("flipGrid");
+    CONFIG.flipCards.forEach((c) => {
+      const card = document.createElement("div");
+      card.className = "flip-card";
+      card.innerHTML = `
+        <div class="flip-inner">
+          <div class="flip-front">
+            <div class="emoji">${c.emoji}</div>
+            <h3>${c.title}</h3>
+            <span>Tap to flip</span>
+          </div>
+          <div class="flip-back">${c.back}</div>
+        </div>
+      `;
+      card.addEventListener("click", () => {
+        triggerHaptic(15);
+        card.classList.toggle("flipped");
+      });
+      flipGrid.appendChild(card);
+    });
+
+    /* Pamper Vouchers */
+    function getRedeemedVouchers() {
+      try {
+        return JSON.parse(localStorage.getItem(VOUCHER_KEY) || "[]");
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function saveRedeemedVouchers(list) {
+      try {
+        localStorage.setItem(VOUCHER_KEY, JSON.stringify(list));
+      } catch (_) {}
+    }
+
+    function renderVouchers() {
+      const redeemed = getRedeemedVouchers();
+      const grid = document.getElementById("vouchersGrid");
+      grid.innerHTML = "";
+      CONFIG.vouchers.forEach((v) => {
+        const isDone = redeemed.includes(v.id);
+        const card = document.createElement("div");
+        card.className = `voucher-card ${isDone ? "redeemed" : ""}`;
+        card.innerHTML = `
+          <div>
+            <div class="voucher-title">${v.title}</div>
+            <p class="voucher-desc">${v.desc}</p>
+          </div>
+          <div class="voucher-footer">
+            <span class="voucher-tag">${v.tag}</span>
+            <button class="btn ${isDone ? "btn-soft" : "btn-rose"}" ${isDone ? "disabled" : ""}>
+              ${isDone ? "Redeemed ✓" : "Redeem"}
+            </button>
+          </div>
+        `;
+        const btn = card.querySelector("button");
+        if (!isDone) {
+          btn.addEventListener("click", () => {
+            triggerHaptic([25, 40, 25]);
+            const updated = [...getRedeemedVouchers(), v.id];
+            saveRedeemedVouchers(updated);
+            launchConfetti(60);
+            renderVouchers();
+          });
+        }
+        grid.appendChild(card);
+      });
+    }
+
+    /* Countdown & Grand Finale */
+    const cdDays = document.getElementById("cd-days");
+    const cdHours = document.getElementById("cd-hours");
+    const cdMinutes = document.getElementById("cd-minutes");
+    const cdSeconds = document.getElementById("cd-seconds");
+    const targetNote = document.getElementById("targetNote");
+    const finaleLocked = document.getElementById("finaleLocked");
+    const finaleUnlocked = document.getElementById("finaleUnlocked");
+
+    function pad(n) {
+      return String(n).padStart(2, "0");
+    }
+
+    let finaleAlreadyRevealed = false;
+
+    function updateCountdown() {
+      const now = Date.now();
+      const diff = TARGET_TIME - now;
+
+      if (diff <= 0) {
+        cdDays.textContent = "00";
+        cdHours.textContent = "00";
+        cdMinutes.textContent = "00";
+        cdSeconds.textContent = "00";
+        targetNote.textContent = "It's your birthday, Noooi! Scroll down to the Grand Finale 🎉";
+        finaleLocked.classList.add("hidden");
+        finaleUnlocked.classList.remove("hidden");
+        if (!finaleAlreadyRevealed) {
+          finaleAlreadyRevealed = true;
+          launchConfetti(100);
+        }
+        return;
+      }
+
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      const minutes = Math.floor((diff / (1000 * 60)) % 60);
+      const seconds = Math.floor((diff / 1000) % 60);
+
+      cdDays.textContent = pad(days);
+      cdHours.textContent = pad(hours);
+      cdMinutes.textContent = pad(minutes);
+      cdSeconds.textContent = pad(seconds);
+
+      finaleLocked.classList.remove("hidden");
+      finaleUnlocked.classList.add("hidden");
+    }
+
+    /* Interactive Birthday Cake */
+    const birthdayCake = document.getElementById("birthdayCake");
+    const cakeStatus = document.getElementById("cakeStatus");
+    birthdayCake.addEventListener("click", () => {
+      const isBlown = birthdayCake.classList.toggle("blown");
+      triggerHaptic([30, 50, 30]);
+      if (isBlown) {
+        cakeStatus.textContent = "Wish made! May every dream of yours come true, Noooi 💗";
+        launchConfetti(110);
+      } else {
+        cakeStatus.textContent = "Candles relit! Tap again whenever you want another wish ✨";
+      }
+    });
+
+    /* Init */
+    renderMilestones();
+    renderVouchers();
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+  </script>
+</body>
+</html>
